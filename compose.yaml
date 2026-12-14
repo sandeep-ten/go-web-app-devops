@@ -1,0 +1,7 @@
+services:
+  web:
+    build: .
+    container_name: go-web-app
+    ports:
+      - "8081:8080"
+    restart: unless-stopped
