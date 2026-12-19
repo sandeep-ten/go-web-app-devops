@@ -27,12 +27,23 @@ func contactPage(w http.ResponseWriter, r *http.Request) {
 
 func main() {
 
+	db, err := openDB()
+	if err != nil {
+		log.Fatal("Database connection failed: ", err)
+	}
+	defer db.Close()
+
+	log.Println("Successfully connected to PostgreSQL!")
+
 	http.HandleFunc("/home", homePage)
 	http.HandleFunc("/courses", coursePage)
 	http.HandleFunc("/about", aboutPage)
 	http.HandleFunc("/contact", contactPage)
+	http.HandleFunc("/devices", devicesHandler(db))
 
-	err := http.ListenAndServe("0.0.0.0:8080", nil)
+	log.Println("Server starting on port 8080")
+
+	err = http.ListenAndServe("0.0.0.0:8080", nil)
 	if err != nil {
 		log.Fatal(err)
 	}

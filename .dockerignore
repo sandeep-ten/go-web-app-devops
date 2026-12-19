@@ -3,3 +3,7 @@
 .gitignore
 README.md
 *.log
+
+# Environment files and secrets
+.env
+.env.*

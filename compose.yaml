@@ -1,7 +1,45 @@
+
 services:
+  db:
+    image: postgres:17-alpine
+    container_name: postgres-lab
+    environment:
+      POSTGRES_USER: devuser
+      POSTGRES_PASSWORD: labpass123
+      POSTGRES_DB: devops_lab
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    networks:
+      - app-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U devuser -d devops_lab"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
   web:
     build: .
     container_name: go-web-app
     ports:
-      - "8081:8080"
+      - "8083:8080"
+    environment:
+      DB_HOST: db
+      DB_PORT: 5432
+      DB_USER: devuser
+      DB_PASSWORD: labpass123
+      DB_NAME: devops_lab
+    networks:
+      - app-network
+    depends_on:
+      db:
+        condition: service_healthy
     restart: unless-stopped
+
+networks:
+  app-network:
+    driver: bridge
+
+volumes:
+  postgres-data:
+    external: true
